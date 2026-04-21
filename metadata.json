@@ -1,0 +1,9 @@
+{
+  "project_type": "backend",
+  "prompt": "Medical Operations and Process Governance Middle Platform API Service",
+  "frontend_language": "none",
+  "backend_language": "python",
+  "frontend_framework": "none",
+  "backend_framework": "fastapi",
+  "database": "postgresql"
+}

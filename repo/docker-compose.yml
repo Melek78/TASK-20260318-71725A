@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: medops_postgres
+    environment:
+      POSTGRES_USER: medops
+      POSTGRES_PASSWORD: medops_secret
+      POSTGRES_DB: medops_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medops -d medops_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    container_name: medops_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://medops:medops_secret@postgres:5432/medops_db
+      SECRET_KEY: super-secret-key-change-in-production
+      AES_KEY: 0123456789abcdef0123456789abcdef
+      STORAGE_DIR: /app/storage
+      BACKUP_DIR: /app/backups
+      ENFORCE_HTTPS: "true"
+      TOKEN_EXPIRE_MINUTES: "60"
+      REFRESH_TOKEN_EXPIRE_MINUTES: "10080"
+      FILE_UPLOAD_MAX_BYTES: "20971520"
+      LOCKOUT_THRESHOLD: "5"
+      LOCKOUT_WINDOW_MINUTES: "10"
+      LOCKOUT_DURATION_MINUTES: "30"
+      SLA_DEFAULT_HOURS: "48"
+      BACKUP_RETENTION_DAYS: "30"
+      MAX_TASK_RETRIES: "3"
+    volumes:
+      - app_storage:/app/storage
+      - app_backups:/app/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  app_storage:
+  app_backups:
